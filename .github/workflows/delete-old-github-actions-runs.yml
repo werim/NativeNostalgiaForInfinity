@@ -1,6 +1,12 @@
 name: Cleanup old Actions
 on:
   workflow_dispatch:
+
+# Manual only. actions: write deletes old runs; contents stay read-only.
+permissions:
+  actions: write
+  contents: read
+
 jobs:
   delete-old-actions:
     runs-on: ubuntu-latest

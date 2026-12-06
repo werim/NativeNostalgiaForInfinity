@@ -1,11 +1,17 @@
 name: Build Data Image
+
+# GHCR publishing is disabled on this fork. workflow_dispatch stays because it
+# no longer logs in or pushes: the image is built only on the runner, the job
+# is not scheduled, and it does not run on push or pull_request. contents: read
+# leaves packages ungranted, so the token cannot publish even if a push is added.
 on:
-  schedule:
-    - cron: '0 0 3 * *'  # Runs at 00:00 UTC on the 3rd day of each month
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  # Download market data in parallel
+  # Download market data in parallel. Nothing here is pushed.
   build-data-image:
     runs-on: ubuntu-latest
     strategy:
@@ -30,19 +36,9 @@ jobs:
           mkdir -p user_data/data
           .github/workflows/scripts/download-necessary-exchange-market-data-for-backtests.sh
 
-      - name: Log in to GHCR
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Build Docker image with data
         run: |
-          docker build -t ghcr.io/${{ github.actor }}/market-data:${{ matrix.EXCHANGE }}-${{ matrix.TRADING_MODE }} . -f- <<EOF
+          docker build -t market-data:${{ matrix.EXCHANGE }}-${{ matrix.TRADING_MODE }} . -f- <<EOF
           FROM ubuntu:22.04
           COPY user_data/data /data
           EOF
-      - name: Push data image
-        run: |
-          docker push ghcr.io/${{ github.actor }}/market-data:${{ matrix.EXCHANGE }}-${{ matrix.TRADING_MODE }}

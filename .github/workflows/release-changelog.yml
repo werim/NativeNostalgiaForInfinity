@@ -4,6 +4,10 @@ on:
   release:
     types: [published]
 
+# Edits the release notes only. Does not run on push or pull_request.
+permissions:
+  contents: write
+
 jobs:
   changelog:
     runs-on: ubuntu-latest

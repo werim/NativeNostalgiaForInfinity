@@ -1,12 +1,12 @@
-name: Deploy MkDocs site to GitHub Pages
+name: Build MkDocs site
+
+# GitHub Pages deploy is disabled on this fork. workflow_dispatch only builds
+# the site on the runner. It does not upload a Pages artifact or deploy.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - 'docs/**'
-      - 'mkdocs.yml'
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -28,29 +28,3 @@ jobs:
       - name: Build MkDocs site
         run: |
           mkdocs build
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: ./site
-
-  deploy:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    needs: build
-
-    permissions:
-      pages: write
-      id-token: write
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5

@@ -1,10 +1,15 @@
 name: Backtests
 
+# Not run for pull requests or branch pushes on this fork. A manual run still
+# uses the proxy secrets and can post commit comments (see Comment-CI-Results).
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'NostalgiaForInfinityX8.py'
+
+# Artifact upload needs actions: write. Contents stay read-only except the
+# comment job, which replaces these permissions to post commit comments.
+permissions:
+  contents: read
+  actions: write
 
 jobs:
 
