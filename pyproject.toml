@@ -2,7 +2,7 @@
 name = "NostalgiaForInfinity"
 description = "Trading strategy for the Freqtrade crypto bot"
 homepage = "https://github.com/iterativv/NostalgiaForInfinity"
-dependencies = ["freqtrade"]
+dependencies = ["freqtrade==2026.11"]
 readme = "README.md"
 requires-python = ">=3.12"
 

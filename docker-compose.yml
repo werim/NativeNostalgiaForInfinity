@@ -2,7 +2,8 @@
 
 x-common-settings:
   &common-settings
-  image: freqtradeorg/freqtrade:stable
+  # Release pin. Do not move this back to the floating :stable tag.
+  image: freqtradeorg/freqtrade:2026.11
   build:
     context: .
     dockerfile: "./docker/Dockerfile.custom"
