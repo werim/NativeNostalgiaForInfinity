@@ -53,15 +53,20 @@ enabled is rejected at startup. Freqtrade's own ``stoploss_or_liquidation``
 clamp is not used as a substitute: a stop placed at liquidation is not a stop
 that fires before it.
 
+Exit order type. While the feature is on, ``order_types["stoploss"]`` is
+``market``. Freqtrade sends ``stop_loss`` and ``trailing_stop_loss`` with that
+order type (``execute_trade_exit``). If config does not set the key, this
+class sets it. If config sets it to anything other than ``market``, startup
+fails instead of replacing the value. While the feature is off, ``order_types``
+is left exactly as X8 and Freqtrade left it.
+
 Exit timeout. A software stop exit is an ordinary exit order whose
 ``ft_order_tag`` is ``stop_loss`` or ``trailing_stop_loss`` (Freqtrade 2026.11
 ``execute_trade_exit``). X8 ``check_exit_timeout`` cancels exits once the book
 has moved 3% through the order, and ``ft_check_timed_out`` applies
 ``unfilledtimeout`` before that callback. While this feature is on, orders
 tagged with those two reasons are not cancelled for age or for price drift.
-Other exits keep the parent rules. ``order_types["stoploss"]`` is left to
-config. A limit stop can rest through a gap; a market stop takes liquidity.
-The timeout exemption applies to either.
+Other exits keep the parent rules.
 
 Hold-trades and ``exit_profit_only`` do not block this stop. They still apply
 to every other exit. ``system_v4_stops_enable`` is not switched on; the v4
@@ -242,6 +247,7 @@ class NostalgiaForInfinityX8Native(NostalgiaForInfinityX8):
     self._reject_unsupported_native_hard_stop_target()
     self._reject_exchange_stoploss()
     self._reject_conflicting_config_stoploss(ratio)
+    self._arm_market_stoploss_order()
     widest = self._require_stop_before_liquidation(ratio, maintenance_margin_ratio)
     # Freqtrade copies this onto the trade via adjust_stop_loss. Config `stoploss`
     # is applied by StrategyResolver after __init__; a conflicting value was rejected above.
@@ -251,7 +257,8 @@ class NostalgiaForInfinityX8Native(NostalgiaForInfinityX8):
     log.info(
       "Native hard stop armed at stake ratio %.6f. Widest leverage %s=%.4f "
       "places it %.4f%% of price away, inside isolated liquidation distance %.4f%% "
-      "at maintenance margin ratio %.6f. stoploss_on_exchange remains off.",
+      "at maintenance margin ratio %.6f. stoploss_on_exchange remains off and "
+      "order_types.stoploss is market.",
       ratio,
       widest[0],
       widest[1],
@@ -282,6 +289,28 @@ class NostalgiaForInfinityX8Native(NostalgiaForInfinityX8):
         "exits through the software stop while live waits for the exchange order. "
         "This feature uses the software stop in both modes."
       )
+
+  def _arm_market_stoploss_order(self) -> None:
+    """Send stop exits as market orders without replacing an explicit other type.
+
+    Freqtrade's resolver copies config ``order_types`` onto the strategy after
+    ``__init__``. An omitted ``stoploss`` key is written here as ``market`` so
+    that copy stays a market stop. An explicit non-market value aborts startup.
+    The mapping is copied onto this instance so the shared class dict is unchanged.
+    """
+    configured = self.config.get("order_types")
+    if isinstance(configured, dict) and "stoploss" in configured and configured["stoploss"] != "market":
+      raise ValueError(
+        "native hard stop: order_types.stoploss must be 'market' while native_hard_stop_enable is true, "
+        f"got {configured['stoploss']!r}. Startup will not replace that order type."
+      )
+    order_types = dict(self.order_types)
+    if isinstance(configured, dict):
+      if "stoploss" not in configured:
+        configured["stoploss"] = "market"
+      order_types.update(configured)
+    order_types["stoploss"] = "market"
+    self.order_types = order_types
 
   def _reject_conflicting_config_stoploss(self, ratio: float) -> None:
     if "stoploss" not in self.config:

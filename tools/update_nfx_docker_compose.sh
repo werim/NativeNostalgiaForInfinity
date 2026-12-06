@@ -10,7 +10,7 @@ set -eu
 NFI_PATH=
 ENV_PATH=
 FREQTRADE_IMAGE_UPDATE=false
-FREQTRADE_IMAGE="freqtradeorg/freqtrade:stable"
+FREQTRADE_IMAGE="freqtradeorg/freqtrade:2026.11"
 PRUNE_IMAGES=false
 TELEGRAM_NOTIFICATION=true
 

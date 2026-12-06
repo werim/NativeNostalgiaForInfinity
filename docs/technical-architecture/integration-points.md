@@ -186,7 +186,7 @@ The strategy uses Docker Compose for both production deployment and CI/CD testin
 ```yaml
 services:
   freqtrade:
-    image: freqtradeorg/freqtrade:stable
+    image: freqtradeorg/freqtrade:2026.11
     container_name: ${FREQTRADE__BOT_NAME}_${FREQTRADE__EXCHANGE__NAME}_${FREQTRADE__TRADING_MODE}-${FREQTRADE__STRATEGY}
     volumes:
       - "./user_data:/freqtrade/user_data"

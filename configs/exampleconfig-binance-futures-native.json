@@ -29,10 +29,13 @@
   // it, so the reduce-only size goes stale. Dry-run would still take the software stop
   // while live would wait for the exchange order. With the flag off, dry-run and live
   // share one path. Neither fires the stop while the bot process is down.
-  // order_types.stoploss is limit, matching the other NFI examples. A limit can rest
-  // through a gap. Set the whole order_types block's stoploss value to "market" if the
-  // exit should take liquidity. While the hard stop is on, orders tagged stop_loss or
-  // trailing_stop_loss are not cancelled for unfilledtimeout or for the 3% price drift.
+  // order_types.stoploss below is limit because native_hard_stop_enable is false,
+  // which keeps the parent order type. Turning the hard stop on requires
+  // order_types.stoploss to be "market" (stop_loss and trailing_stop_loss then
+  // leave as market orders). Omit the key and the subclass sets market. Set any
+  // other value and startup fails. It will not overwrite an explicit limit.
+  // While the hard stop is on, orders tagged stop_loss or trailing_stop_loss
+  // are not cancelled for unfilledtimeout or for the 3% price drift.
 
   "strategy": "NostalgiaForInfinityX8Native",
   "dry_run": true,

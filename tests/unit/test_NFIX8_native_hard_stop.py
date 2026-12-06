@@ -274,6 +274,67 @@ def test_higher_configured_leverage_can_make_a_ratio_fail_closed(tmp_path):
     )
 
 
+def test_enabled_uses_a_market_stoploss_order_without_changing_the_parent(tmp_path):
+  parent = make_strategy(tmp_path, cls=NostalgiaForInfinityX8)
+  strategy = make_strategy(tmp_path, **armed_config())
+  assert strategy.order_types["stoploss"] == "market"
+  assert strategy.order_types["entry"] == parent.order_types["entry"]
+  assert strategy.order_types["exit"] == parent.order_types["exit"]
+  assert strategy.order_types is not parent.order_types
+  assert "order_types" not in parent.__dict__
+  assert parent.order_types["stoploss"] == "limit"
+  assert NostalgiaForInfinityX8.order_types["stoploss"] == "limit"
+
+
+def test_enabled_keeps_an_explicit_market_stoploss_order(tmp_path):
+  strategy = make_strategy(
+    tmp_path,
+    **armed_config(
+      order_types={
+        "entry": "limit",
+        "exit": "limit",
+        "stoploss": "market",
+        "stoploss_on_exchange": False,
+      }
+    ),
+  )
+  assert strategy.order_types["stoploss"] == "market"
+  assert strategy.order_types["entry"] == "limit"
+
+
+def test_enabled_sets_market_when_the_stoploss_order_key_is_absent(tmp_path):
+  order_types = {"entry": "limit", "exit": "market", "stoploss_on_exchange": False}
+  strategy = make_strategy(tmp_path, **armed_config(order_types=order_types))
+  assert order_types["stoploss"] == "market"
+  assert strategy.order_types["stoploss"] == "market"
+  assert strategy.order_types["exit"] == "market"
+  assert NostalgiaForInfinityX8.order_types["stoploss"] == "limit"
+
+
+@pytest.mark.parametrize("stoploss_order", ["limit", "stop_loss_limit", "market ", ""])
+def test_enabled_rejects_an_explicit_non_market_stoploss_order(tmp_path, stoploss_order):
+  order_types = {
+    "entry": "limit",
+    "exit": "limit",
+    "stoploss": stoploss_order,
+    "stoploss_on_exchange": False,
+  }
+  with pytest.raises(ValueError, match="order_types.stoploss must be 'market'"):
+    make_strategy(tmp_path, **armed_config(order_types=order_types))
+  assert order_types["stoploss"] == stoploss_order
+  assert NostalgiaForInfinityX8.order_types["stoploss"] == "limit"
+
+
+def test_disabled_does_not_force_a_market_stoploss_order(tmp_path):
+  order_types = {"entry": "limit", "exit": "limit", "stoploss": "limit", "stoploss_on_exchange": False}
+  parent = make_strategy(tmp_path, cls=NostalgiaForInfinityX8, order_types=dict(order_types))
+  disabled = make_strategy(tmp_path, native_hard_stop_enable=False, order_types=order_types)
+  assert order_types["stoploss"] == "limit"
+  assert "order_types" not in disabled.__dict__
+  assert "order_types" not in parent.__dict__
+  assert disabled.order_types["stoploss"] == parent.order_types["stoploss"] == "limit"
+
+
 def test_enabled_rejects_exchange_stop_and_a_conflicting_config_stoploss(tmp_path):
   with pytest.raises(ValueError, match="stoploss_on_exchange must stay false"):
     make_strategy(tmp_path, **armed_config(order_types={"stoploss_on_exchange": True}))
