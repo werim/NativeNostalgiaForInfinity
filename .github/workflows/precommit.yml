@@ -4,9 +4,12 @@ on:
   push:
   pull_request:
 
+# Check only. This workflow must not commit or push.
+# actions: write is required to save the pre-commit cache, not to change the repo.
 permissions:
-  contents: write
+  contents: read
   pull-requests: read
+  actions: write
 
 env:
   PRE_COMMIT_COLOR: always
@@ -16,17 +19,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout PR repository
-        if: github.event_name == 'pull_request'
-        uses: actions/checkout@v6
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-          ref: ${{ github.event.pull_request.head.ref }}
-          fetch-depth: 10
-          token: ${{ github.token }}
-
       - name: Checkout repository
-        if: github.event_name != 'pull_request'
         uses: actions/checkout@v6
         with:
           fetch-depth: 10
@@ -60,25 +53,6 @@ jobs:
         with:
           path: ~/.cache/pre-commit
           key: pre-commit|${{ env.PY }}|${{ hashFiles('.pre-commit-config.yaml') }}
-
-      - name: Run pre-commit and apply fixes
-        if: github.event_name == 'pull_request'
-        run: |
-          pre-commit run --files ${{ steps.changed-files.outputs.repo_files }} || true
-
-      - name: Show changes
-        if: github.event_name == 'pull_request'
-        run: |
-          git status --short
-          git diff --stat
-
-      - name: Commit and push fixes
-        if: github.event_name == 'pull_request'
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          commit_message: "chore: apply pre-commit fixes"
-          commit_user_name: "github-actions[bot]"
-          commit_user_email: "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Verify pre-commit
         if: github.event_name == 'pull_request'
