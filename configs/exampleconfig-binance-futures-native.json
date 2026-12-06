@@ -1,0 +1,103 @@
+{
+  // Dry-run example for NostalgiaForInfinityX8Native on Binance USDT-M isolated futures.
+  // No API keys, no Telegram token, and the API server is left unset so nothing is bound.
+  // Do not add configs/exampleconfig_secret.json: that file enables the API server on
+  // 0.0.0.0 with empty username and password.
+  //
+  // Point the strategy file at this class (the compose mount uses the strategy name):
+  //   FREQTRADE__STRATEGY=NostalgiaForInfinityX8Native
+  //
+  // native_hard_stop_enable defaults off. While it is off this bot matches X8, including
+  // the upstream refusal of stop_loss and trailing_stop_loss exits.
+  //
+  // To arm the stop, set native_hard_stop_enable to true and set BOTH of:
+  //   native_hard_stop
+  //     Freqtrade stake-risk ratio, strictly between -1 and 0. Freqtrade divides it by
+  //     leverage to get the price move (Trade.adjust_stop_loss). This file does not
+  //     choose the ratio.
+  //   native_hard_stop_maintenance_margin_ratio
+  //     Binance isolated bracket maintenance-margin ratio for the notional this position
+  //     can reach. Startup refuses the ratio when
+  //     abs(native_hard_stop) / leverage  is not strictly inside
+  //     1/leverage - native_hard_stop_maintenance_margin_ratio
+  //     for every configured futures leverage. It does not clamp and it does not guess.
+  // The same keys may be nested under nfi_parameters. A top-level value wins, as in X8.
+  //
+  // stoploss_on_exchange stays false on purpose. Binance futures does not lock the
+  // position with a reduce-only stop, but Freqtrade cancels that stop on entry fills and
+  // amount changes and only replaces it on a later loop. Partial de-risks do not cancel
+  // it, so the reduce-only size goes stale. Dry-run would still take the software stop
+  // while live would wait for the exchange order. With the flag off, dry-run and live
+  // share one path. Neither fires the stop while the bot process is down.
+  // order_types.stoploss is limit, matching the other NFI examples. A limit can rest
+  // through a gap. Set the whole order_types block's stoploss value to "market" if the
+  // exit should take liquidity. While the hard stop is on, orders tagged stop_loss or
+  // trailing_stop_loss are not cancelled for unfilledtimeout or for the 3% price drift.
+
+  "strategy": "NostalgiaForInfinityX8Native",
+  "dry_run": true,
+  "dry_run_wallet": 10000,
+  "max_open_trades": 6,
+  "stake_currency": "USDT",
+  "stake_amount": "unlimited",
+  "tradable_balance_ratio": 0.99,
+  "fiat_display_currency": "",
+  "timeframe": "5m",
+  "trading_mode": "futures",
+  "margin_mode": "isolated",
+  "native_hard_stop_enable": false,
+  "unfilledtimeout": {
+    "entry": 3,
+    "exit": 2,
+    "exit_timeout_count": 0,
+    "unit": "minutes"
+  },
+  "order_types": {
+    "entry": "limit",
+    "exit": "limit",
+    "emergency_exit": "limit",
+    "force_entry": "limit",
+    "force_exit": "limit",
+    "stoploss": "limit",
+    "stoploss_on_exchange": false,
+    "stoploss_on_exchange_interval": 60,
+    "stoploss_on_exchange_limit_ratio": 0.99
+  },
+  "entry_pricing": {
+    "price_side": "other",
+    "use_order_book": false,
+    "order_book_top": 1
+  },
+  "exit_pricing": {
+    "price_side": "other",
+    "use_order_book": false,
+    "order_book_top": 1
+  },
+  "exchange": {
+    "name": "binance",
+    "key": "",
+    "secret": "",
+    "ccxt_config": {
+      "enableRateLimit": true,
+      "options": {
+        "defaultType": "swap"
+      }
+    },
+    "ccxt_async_config": {
+      "enableRateLimit": true,
+      "options": {
+        "defaultType": "swap"
+      }
+    },
+    "pair_whitelist": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT"
+    ]
+  },
+  "pairlists": [
+    {"method": "StaticPairList"}
+  ],
+  "internals": {
+    "process_throttle_secs": 5
+  }
+}
