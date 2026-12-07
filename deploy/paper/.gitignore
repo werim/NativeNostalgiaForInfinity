@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.DS_Store
+# Host copy of alert.env.example. May contain an ntfy topic. Never commit it.
+alert.env
+.env
+boot-evidence/
+user_data/nfi-b60-dryrun.sqlite
+user_data/nfi-b60-dryrun.sqlite-*
+user_data/logs/*
+!user_data/logs/.gitkeep
+user_data/alerts/*
+!user_data/alerts/.gitkeep
+logs/*.log
+logs/*.stdout.log
+logs/*.stderr.log
+!logs/.gitkeep
+user_data/backtest_results/
+user_data/freqaimodels/
+user_data/hyperopt_results/
+user_data/hyperopts/
+user_data/notebooks/
+user_data/plot/

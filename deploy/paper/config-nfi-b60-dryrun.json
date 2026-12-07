@@ -1,0 +1,100 @@
+{
+  "bot_name": "nfi-b60-dryrun",
+  "dry_run": true,
+  "dry_run_wallet": 980,
+  "max_open_trades": 6,
+  "stake_currency": "USDT",
+  "stake_amount": "unlimited",
+  "tradable_balance_ratio": 0.99,
+  "fiat_display_currency": "",
+  "timeframe": "5m",
+  "unfilledtimeout": {
+    "entry": 3,
+    "exit": 2,
+    "exit_timeout_count": 0,
+    "unit": "minutes"
+  },
+  "entry_pricing": {
+    "price_side": "other",
+    "use_order_book": true,
+    "order_book_top": 1
+  },
+  "exit_pricing": {
+    "price_side": "other",
+    "use_order_book": true,
+    "order_book_top": 1
+  },
+  "pairlists": [
+    {
+      "method": "StaticPairList"
+    }
+  ],
+  "internals": {
+    "process_throttle_secs": 5
+  },
+  "exchange": {
+    "name": "binance",
+    "key": "",
+    "secret": "",
+    "pair_whitelist": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT",
+      "SOL/USDT:USDT",
+      "XRP/USDT:USDT",
+      "BNB/USDT:USDT",
+      "DOGE/USDT:USDT",
+      "ADA/USDT:USDT",
+      "LINK/USDT:USDT",
+      "AVAX/USDT:USDT",
+      "LTC/USDT:USDT",
+      "DOT/USDT:USDT",
+      "TRX/USDT:USDT",
+      "ZEC/USDT:USDT",
+      "1000PEPE/USDT:USDT",
+      "NEAR/USDT:USDT",
+      "CKB/USDT:USDT",
+      "ALGO/USDT:USDT",
+      "SUI/USDT:USDT",
+      "BCH/USDT:USDT",
+      "UNI/USDT:USDT",
+      "WLD/USDT:USDT",
+      "AAVE/USDT:USDT",
+      "1000XEC/USDT:USDT",
+      "XMR/USDT:USDT",
+      "HBAR/USDT:USDT",
+      "ARB/USDT:USDT",
+      "INJ/USDT:USDT",
+      "XLM/USDT:USDT",
+      "FIL/USDT:USDT",
+      "APT/USDT:USDT",
+      "FET/USDT:USDT",
+      "WOO/USDT:USDT",
+      "1000SHIB/USDT:USDT",
+      "QNT/USDT:USDT",
+      "CRV/USDT:USDT",
+      "XVG/USDT:USDT"
+    ],
+    "pair_blacklist": []
+  },
+  "strategy": "NostalgiaForInfinityX8Native",
+  "trading_mode": "futures",
+  "margin_mode": "isolated",
+  "order_types": {
+    "entry": "limit",
+    "exit": "limit",
+    "emergency_exit": "limit",
+    "force_entry": "limit",
+    "force_exit": "limit",
+    "stoploss": "market",
+    "stoploss_on_exchange": false,
+    "stoploss_on_exchange_interval": 60,
+    "stoploss_on_exchange_limit_ratio": 0.99
+  },
+  "native_hard_stop_enable": true,
+  "native_hard_stop": -0.6,
+  "native_hard_stop_maintenance_margin_ratio": 0.01,
+  "initial_state": "running",
+  "db_url": "sqlite:///user_data/nfi-b60-dryrun.sqlite",
+  "logfile": "user_data/logs/nfi-b60-dryrun.log",
+  "dataformat_ohlcv": "feather"
+}
