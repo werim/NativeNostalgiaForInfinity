@@ -159,6 +159,11 @@ artifacts/
 # Don't commit configs
 config*.json
 
+# B60 runtime. secrets.env holds exchange keys and FreqUI credentials.
+# generated/ holds the rendered config, which has those values when live or UI is on.
+deploy/runtime/secrets.env
+deploy/runtime/generated/
+
 # Don't commit any sqlite file which contains your tradings
 
 *.sqlite

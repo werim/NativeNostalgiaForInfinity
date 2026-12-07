@@ -16,7 +16,8 @@
   // stoploss_on_exchange stays false. order_types.stoploss is market because the hard
   // stop is on; any other value fails startup.
   //
-  // The 36% drawdown kill switch is not in this file. It lives outside the strategy.
+  // The 36% drawdown kill switch is not in this file. It lives outside the strategy,
+  // in deploy/runtime, and that process is the same for paper and live.
   // dry_run_wallet 980 is the paper size for a 50,000 TL model at USDTTRY 51.02
   // (2026-12-07). Change it to use another size.
 
