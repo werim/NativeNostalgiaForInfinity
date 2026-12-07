@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.nfib60.snapshot</string>
+  <key>WorkingDirectory</key>
+  <string>__DEPLOY_ROOT__</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PYTHON__</string>
+    <string>__DEPLOY_ROOT__/scripts/daily_snapshot.py</string>
+    <string>--root</string>
+    <string>__DEPLOY_ROOT__</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/usr/local/bin:/opt/homebrew/bin:/Applications/Docker.app/Contents/Resources/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>__SNAPSHOT_HOUR__</integer>
+    <key>Minute</key>
+    <integer>__SNAPSHOT_MINUTE__</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__DEPLOY_ROOT__/logs/snapshot.stdout.log</string>
+  <key>StandardErrorPath</key>
+  <string>__DEPLOY_ROOT__/logs/snapshot.stderr.log</string>
+</dict>
+</plist>

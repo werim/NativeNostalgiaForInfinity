@@ -158,6 +158,9 @@ artifacts/
 
 # Don't commit configs
 config*.json
+# The paper deploy config is an example with empty keys. alert.env is the host topic file.
+!deploy/paper/config-nfi-b60-dryrun.json
+deploy/paper/alert.env
 
 # Don't commit any sqlite file which contains your tradings
 

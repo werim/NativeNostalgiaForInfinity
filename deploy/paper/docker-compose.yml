@@ -1,0 +1,27 @@
+# NFI-B60 PAPER dry-run only (3x isolated USDT-M futures, simulated). Do not use for LIVE.
+# Image pinned to tag 2026.11 and the same multi-arch index digest as the RES-2 package.
+# docker-compose 1.29 compatible: version 3.8, project name via .env, run with `docker-compose`.
+version: "3.8"
+
+services:
+  freqtrade:
+    image: freqtradeorg/freqtrade:2026.11@sha256:a12ed0f7fa242f963a55bd3e55bc261f225f9cad9ee6164965ab8d45e3060837
+    container_name: nfi-b60-dryrun
+    restart: unless-stopped
+    environment:
+      FREQTRADE__DRY_RUN: "true"
+    # No ports published. The config omits api_server, so the REST API is not started.
+    volumes:
+      - ./user_data:/freqtrade/user_data
+      - ./config-nfi-b60-dryrun.json:/freqtrade/user_data/config-nfi-b60-dryrun.json:ro
+      - ./scripts/trade-b60.sh:/freqtrade/trade-b60.sh:ro
+      # Strategies live in the repo root. Same bytes as the B60 package checksums.
+      - ../../NostalgiaForInfinityX8.py:/freqtrade/user_data/strategies/NostalgiaForInfinityX8.py:ro
+      - ../../NostalgiaForInfinityX8Native.py:/freqtrade/user_data/strategies/NostalgiaForInfinityX8Native.py:ro
+    working_dir: /freqtrade
+    entrypoint: ["/bin/bash", "/freqtrade/trade-b60.sh"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
