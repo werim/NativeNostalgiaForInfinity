@@ -1,0 +1,125 @@
+{
+  // B60 paper preset for NostalgiaForInfinityX8Native on Binance USDT-M isolated futures.
+  // See docs/b60.md. dry_run is true, the exchange key and secret are empty, and there is
+  // no API server. Do not add configs/exampleconfig_secret.json: that file enables the
+  // API server on 0.0.0.0 with empty username and password.
+  //
+  //   FREQTRADE__STRATEGY=NostalgiaForInfinityX8Native
+  //
+  // The hard stop is armed here. The strategy class still defaults
+  // native_hard_stop_enable to false, so X8 is unchanged when this file is not loaded.
+  // native_hard_stop -0.60 is a Freqtrade stake-risk ratio. This file does not set
+  // futures_mode_leverage; B60 uses the strategy default 3.0, which makes -0.60 a 20%
+  // price move. Startup still refuses the ratio when it is not strictly inside
+  // isolated liquidation distance for every configured futures leverage.
+  //
+  // stoploss_on_exchange stays false. order_types.stoploss is market because the hard
+  // stop is on; any other value fails startup.
+  //
+  // The 36% drawdown kill switch is not in this file. It lives outside the strategy.
+  // dry_run_wallet 980 is the paper size for a 50,000 TL model at USDTTRY 51.02
+  // (2026-12-07). Change it to use another size.
+
+  "strategy": "NostalgiaForInfinityX8Native",
+  "dry_run": true,
+  "dry_run_wallet": 980,
+  "max_open_trades": 6,
+  "stake_currency": "USDT",
+  "stake_amount": "unlimited",
+  "tradable_balance_ratio": 0.99,
+  "fiat_display_currency": "",
+  "timeframe": "5m",
+  "trading_mode": "futures",
+  "margin_mode": "isolated",
+  "native_hard_stop_enable": true,
+  "native_hard_stop": -0.60,
+  "native_hard_stop_maintenance_margin_ratio": 0.01,
+  "unfilledtimeout": {
+    "entry": 3,
+    "exit": 2,
+    "exit_timeout_count": 0,
+    "unit": "minutes"
+  },
+  "order_types": {
+    "entry": "limit",
+    "exit": "limit",
+    "emergency_exit": "limit",
+    "force_entry": "limit",
+    "force_exit": "limit",
+    "stoploss": "market",
+    "stoploss_on_exchange": false,
+    "stoploss_on_exchange_interval": 60,
+    "stoploss_on_exchange_limit_ratio": 0.99
+  },
+  "entry_pricing": {
+    "price_side": "other",
+    "use_order_book": true,
+    "order_book_top": 1
+  },
+  "exit_pricing": {
+    "price_side": "other",
+    "use_order_book": true,
+    "order_book_top": 1
+  },
+  "exchange": {
+    "name": "binance",
+    "key": "",
+    "secret": "",
+    "ccxt_config": {
+      "enableRateLimit": true,
+      "options": {
+        "defaultType": "swap"
+      }
+    },
+    "ccxt_async_config": {
+      "enableRateLimit": true,
+      "options": {
+        "defaultType": "swap"
+      }
+    },
+    "pair_whitelist": [
+      "BTC/USDT:USDT",
+      "ETH/USDT:USDT",
+      "SOL/USDT:USDT",
+      "XRP/USDT:USDT",
+      "BNB/USDT:USDT",
+      "DOGE/USDT:USDT",
+      "ADA/USDT:USDT",
+      "LINK/USDT:USDT",
+      "AVAX/USDT:USDT",
+      "LTC/USDT:USDT",
+      "DOT/USDT:USDT",
+      "TRX/USDT:USDT",
+      "ZEC/USDT:USDT",
+      "1000PEPE/USDT:USDT",
+      "NEAR/USDT:USDT",
+      "CKB/USDT:USDT",
+      "ALGO/USDT:USDT",
+      "SUI/USDT:USDT",
+      "BCH/USDT:USDT",
+      "UNI/USDT:USDT",
+      "WLD/USDT:USDT",
+      "AAVE/USDT:USDT",
+      "1000XEC/USDT:USDT",
+      "XMR/USDT:USDT",
+      "HBAR/USDT:USDT",
+      "ARB/USDT:USDT",
+      "INJ/USDT:USDT",
+      "XLM/USDT:USDT",
+      "FIL/USDT:USDT",
+      "APT/USDT:USDT",
+      "FET/USDT:USDT",
+      "WOO/USDT:USDT",
+      "1000SHIB/USDT:USDT",
+      "QNT/USDT:USDT",
+      "CRV/USDT:USDT",
+      "XVG/USDT:USDT"
+    ]
+  },
+  "pairlists": [
+    {"method": "StaticPairList"}
+  ],
+  "internals": {
+    "process_throttle_secs": 5
+  }
+}
