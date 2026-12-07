@@ -1,0 +1,44 @@
+# B60 runtime. Paper and live use this same file.
+# No host port is published here. When UI=on, prepare writes
+# generated/docker-compose.ui.yml with 127.0.0.1:<port>:8080 only.
+
+services:
+  freqtrade:
+    image: freqtradeorg/freqtrade:2026.11
+    container_name: nfi-b60
+    restart: unless-stopped
+    volumes:
+      - ../../NostalgiaForInfinityX8.py:/freqtrade/strategies/NostalgiaForInfinityX8.py:ro
+      - ../../NostalgiaForInfinityX8Native.py:/freqtrade/strategies/NostalgiaForInfinityX8Native.py:ro
+      - ./generated/config.json:/freqtrade/b60/config.json:ro
+      - ../../user_data:/freqtrade/user_data
+    command: >
+      trade
+      --config /freqtrade/b60/config.json
+      --strategy NostalgiaForInfinityX8Native
+      --strategy-path /freqtrade/strategies
+      --db-url sqlite:////freqtrade/user_data/nfi-b60.sqlite
+
+  ddguard:
+    image: freqtradeorg/freqtrade:2026.11
+    container_name: nfi-b60-ddguard
+    # Root so this process can open the Docker socket and stop nfi-b60.
+    # It does not mount the generated bot config, so it does not see exchange keys.
+    user: "0:0"
+    entrypoint: ["python", "/opt/ddguard_main.py"]
+    restart: unless-stopped
+    depends_on:
+      - freqtrade
+    environment:
+      B60_DB: /data/nfi-b60.sqlite
+      B60_MODE_FILE: /b60/mode
+      B60_NOTIFY_FILE: /b60/notify.json
+      B60_CONTAINER: nfi-b60
+      B60_DOCKER_SOCK: /var/run/docker.sock
+    volumes:
+      - ../../user_data:/data:ro
+      - ./generated/mode:/b60/mode:ro
+      - ./generated/notify.json:/b60/notify.json:ro
+      - ./b60runtime.py:/opt/b60runtime.py:ro
+      - ./ddguard_main.py:/opt/ddguard_main.py:ro
+      - /var/run/docker.sock:/var/run/docker.sock
