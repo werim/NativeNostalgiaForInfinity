@@ -229,6 +229,19 @@ class NostalgiaForInfinityX8Native(NostalgiaForInfinityX8):
       _restore_native_hard_stop_keys(config, removed)
     self._configure_native_hard_stop(settings)
 
+  def adjust_trade_position(self, trade: Trade, current_time: datetime, *args, **kwargs):
+    """JAR-23 M2: never DCA into a position the exchange no longer has (e.g. after the exchange-side
+    backup stop fired and Freqtrade has not reconciled yet). Checked only when a positive stake is asked for."""
+    result = super().adjust_trade_position(trade, current_time, *args, **kwargs)
+    stake = result[0] if isinstance(result, tuple) else result
+    if stake is None or stake <= 0 or self.config.get("dry_run", True) or getattr(self, "wallets", None) is None:
+      return result
+    self.wallets.update()
+    if not self.wallets.get_owned(trade.pair, trade.safe_base_currency):
+      log.warning(f"JAR23_DCA_GUARD {trade.pair}: no exchange position, skipping adjust {stake}")
+      return None
+    return result
+
   def _configure_native_hard_stop(self, settings: dict[str, Any]) -> None:
     enabled = _require_bool(
       "native_hard_stop_enable",
